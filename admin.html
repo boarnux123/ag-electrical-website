@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG Electrical</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <img src="assets/logo.png" alt="AG Logo" class="logo">
+  <h1 class="site-title">AG Electrical Services</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="admin.html">Admin</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="client.html">Clients</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="chat.html">Chat</a>
+  </nav>
+</header>
+
+
+<div class="container">
+  <div class="card">
+    <h2>Login</h2>
+    <p class="helper">Role-based access: <b>Admin</b> vs <b>Staff</b>.</p>
+    <form id="loginForm">
+      <div class="grid-2">
+        <div><input type="text" id="user" placeholder="Username" required></div>
+        <div><input type="password" id="pass" placeholder="Password" required></div>
+      </div>
+      <div class="grid-2">
+        <div><input type="text" id="role" placeholder="Role (admin/staff)" required></div>
+        <div><button type="submit">Login</button></div>
+      </div>
+      <p class="helper mono">Admin: gerald / power2025 / role=admin</p>
+      <p class="helper mono">Staff: staff / staff123 / role=staff</p>
+      <p id="error" class="helper" style="display:none;color:#ffb3b3;">Mali ang credentials o role.</p>
+    </form>
+  </div>
+</div>
+<script>
+const USERS = [
+  {u:"gerald", p:"power2025", r:"admin"},
+  {u:"staff", p:"staff123", r:"staff"}
+];
+document.getElementById("loginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const u = document.getElementById("user").value.trim();
+  const p = document.getElementById("pass").value.trim();
+  const r = document.getElementById("role").value.trim().toLowerCase();
+  const ok = USERS.find(x=>x.u===u && x.p===p && x.r===r);
+  if(ok){
+    sessionStorage.setItem("ag_logged_in","1");
+    sessionStorage.setItem("ag_role", r);
+    sessionStorage.setItem("ag_user", u);
+    window.location.href = "dashboard.html";
+  } else {
+    document.getElementById("error").style.display = "block";
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG Electrical</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <img src="assets/logo.png" alt="AG Logo" class="logo">
+  <h1 class="site-title">AG Electrical Services</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="admin.html">Admin</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="client.html">Clients</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="chat.html">Chat</a>
+  </nav>
+</header>
+
+
+<div class="container">
+  <div class="card">
+    <h2>Schedule & Calendar</h2>
+    <p class="helper">Add jobs with date + status. Data ay nasa localStorage, kaya persistent.</p>
+    <form id="schedForm" class="no-print">
+      <div class="grid-3">
+        <div><input type="text" id="sClient" placeholder="Client Name" required></div>
+        <div><input type="date" id="sDate" required></div>
+        <div>
+          <select id="sStatus" required>
+            <option value="">--Status--</option>
+            <option value="Pending">Pending</option>
+            <option value="In-Process">In-Process</option>
+            <option value="Successful">Successful</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="sNotes" placeholder="Notes"></textarea>
+      <button type="submit" id="schedSave">Add to Schedule</button>
+      <button type="button" class="secondary" id="exportSched">Export CSV</button>
+      <button type="button" class="danger" id="clearSched">Clear All</button>
+    </form>
+  </div>
+  <div class="card table-wrap">
+    <table id="schedTableWrap">
+      <thead>
+        <tr>
+          <th data-key="date">Date ▲▼</th>
+          <th data-key="client">Client ▲▼</th>
+          <th data-key="status">Status ▲▼</th>
+          <th>Notes</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="schedTable"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+if (sessionStorage.getItem("ag_logged_in") !== "1") window.location.href = "admin.html";
+const role = sessionStorage.getItem("ag_role")||"staff";
+let sched = []; let sEdit = -1;
+function save(){ localStorage.setItem("ag_sched", JSON.stringify(sched)); }
+function load(){ try{sched=JSON.parse(localStorage.getItem("ag_sched")||"[]");}catch{sched=[]} }
+function render(){
+  const tb = document.getElementById("schedTable");
+  tb.innerHTML="";
+  sched.forEach((s,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.date}</td>
+      <td>${s.client}</td>
+      <td>${s.status}</td>
+      <td>${s.notes||""}</td>
+      <td>
+        <button class="secondary" onclick="editS(${i})">Edit</button>
+        <button class="danger" onclick="delS(${i})">Delete</button>
+      </td>`;
+    tb.appendChild(tr);
+    if(role==='staff'){ tr.querySelectorAll('button').forEach(b=>b.disabled=true); }
+  });
+}
+document.getElementById("schedForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(role==="staff") return alert("View-only ang staff.");
+  const s={ client: sClient.value.trim(), date: sDate.value, status: sStatus.value, notes: sNotes.value.trim() };
+  if(sEdit>-1){ sched[sEdit]=s; sEdit=-1; } else sched.push(s);
+  save(); render(); this.reset();
+});
+function delS(i){ if(role==="staff") return; if(confirm("Delete schedule?")){ sched.splice(i,1); save(); render(); } }
+function editS(i){ if(role==="staff") return; sEdit=i; const s=sched[i]; sClient.value=s.client; sDate.value=s.date; sStatus.value=s.status; sNotes.value=s.notes||""; }
+document.getElementById("clearSched").addEventListener("click", function(){
+  if(role==="staff") return;
+  if(confirm("Clear all schedule items?")){ sched=[]; save(); render(); }
+});
+document.getElementById("exportSched").addEventListener("click", function(){
+  const data=[["Date","Client","Status","Notes"]].concat(sched.map(s=>[s.date,s.client,s.status,s.notes||""]));
+  const csv = data.map(r=>r.map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='schedule.csv'; a.click();
+});
+let sortKey=null, sortAsc=true;
+document.querySelectorAll("thead th[data-key]").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const key=th.dataset.key;
+    sortAsc = (sortKey===key) ? !sortAsc : true;
+    sortKey=key;
+    sched.sort((a,b)=> (''+a[key]).localeCompare((''+b[key]), undefined, {numeric:true}) * (sortAsc?1:-1) );
+    save(); render();
+  });
+});
+load(); render();
+</script>
+
+</body>
+</html>

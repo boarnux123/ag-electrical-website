@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG Electrical</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <img src="assets/logo.png" alt="AG Logo" class="logo">
+  <h1 class="site-title">AG Electrical Services</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="admin.html">Admin</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="client.html">Clients</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="chat.html">Chat</a>
+  </nav>
+</header>
+
+
+<div class="container">
+  <div class="card">
+    <h2>Dashboard</h2>
+    <p class="helper">Quick overview ng Clients at Schedule. (Role: <span id="roleTxt"></span>)</p>
+    <div class="grid-3" id="stats">
+      <div class="card">
+        <h3>Clients</h3>
+        <div>Total: <b id="cTotal">0</b></div>
+        <div>Deposit: <span class="badge mid" id="cDep">0</span></div>
+        <div>Advance: <span class="badge mid" id="cAdv">0</span></div>
+        <div>Fully Paid: <span class="badge ok" id="cFull">0</span></div>
+      </div>
+      <div class="card">
+        <h3>Schedule</h3>
+        <div>Pending: <span class="badge low" id="sPend">0</span></div>
+        <div>In-Process: <span class="badge mid" id="sProc">0</span></div>
+        <div>Successful: <span class="badge ok" id="sSucc">0</span></div>
+      </div>
+      <div class="card">
+        <h3>Shortcuts</h3>
+        <a class="btn" href="client.html">Manage Clients</a>
+        <a class="btn secondary" href="schedule.html">Manage Schedule</a>
+        <a class="btn ghost" href="chat.html">Open Chat</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+if (sessionStorage.getItem("ag_logged_in") !== "1") window.location.href = "admin.html";
+document.getElementById("roleTxt").textContent = sessionStorage.getItem("ag_role")||"unknown";
+function loadClients(){ try{ return JSON.parse(localStorage.getItem("ag_clients")||"[]"); }catch{ return []; } }
+function loadSched(){ try{ return JSON.parse(localStorage.getItem("ag_sched")||"[]"); }catch{ return []; } }
+function refresh(){
+  const cs = loadClients();
+  document.getElementById("cTotal").textContent = cs.length;
+  document.getElementById("cDep").textContent = cs.filter(x=>x.status==="Deposit").length;
+  document.getElementById("cAdv").textContent = cs.filter(x=>x.status==="Advance").length;
+  document.getElementById("cFull").textContent = cs.filter(x=>x.status==="Fully Paid").length;
+  const ss = loadSched();
+  document.getElementById("sPend").textContent = ss.filter(x=>x.status==="Pending").length;
+  document.getElementById("sProc").textContent = ss.filter(x=>x.status==="In-Process").length;
+  document.getElementById("sSucc").textContent = ss.filter(x=>x.status==="Successful").length;
+}
+refresh();
+</script>
+
+</body>
+</html>

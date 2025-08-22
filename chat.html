@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG Electrical</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <img src="assets/logo.png" alt="AG Logo" class="logo">
+  <h1 class="site-title">AG Electrical Services</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="admin.html">Admin</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="client.html">Clients</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="chat.html">Chat</a>
+  </nav>
+</header>
+
+
+<div class="container">
+  <div class="card">
+    <h2>Internal Chat</h2>
+    <p class="helper">Local-only chat (stored in your browser). Walang internet/server.</p>
+    <div id="chatBox" style="height:380px; overflow:auto; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px;"></div>
+    <form id="chatForm" class="grid-3 no-print" style="margin-top:10px;">
+      <input type="text" id="chatMsg" placeholder="Type message..." required>
+      <input type="text" id="chatTo" placeholder="To (optional)">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>
+<script>
+if (sessionStorage.getItem("ag_logged_in") !== "1") window.location.href = "admin.html";
+const user = sessionStorage.getItem("ag_user")||"user";
+const role = sessionStorage.getItem("ag_role")||"staff";
+function loadChat(){ try{ return JSON.parse(localStorage.getItem("ag_chat")||"[]"); }catch{ return []; } }
+function saveChat(x){ localStorage.setItem("ag_chat", JSON.stringify(x)); }
+function render(){
+  const box = document.getElementById("chatBox");
+  const msgs = loadChat();
+  box.innerHTML = msgs.map(m=>`<div class="pill" style="display:block"><b>${m.from}</b> <span class="helper">[${m.role} • ${m.time}]</span> ➜ <i>${m.to||'all'}</i><br>${m.msg}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+document.getElementById("chatForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const msgs = loadChat();
+  msgs.push({ from: user, role: role, to: document.getElementById("chatTo").value.trim(), msg: document.getElementById("chatMsg").value.trim(), time: new Date().toLocaleString('en-PH') });
+  saveChat(msgs); this.reset(); render();
+});
+render();
+</script>
+
+</body>
+</html>
